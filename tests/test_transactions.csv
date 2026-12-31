@@ -1,0 +1,12 @@
+external_id,client_ref,type,amount,currency,date
+Q1,C-100,deposit,500.00,USD,2026-09-15
+Q2,C-100,withdrawal,100.00,USD,2026-09-20
+Q3,C-100,fee,5.00,USD,2026-09-30
+Q4,C-100,deposit,200.00,EUR,2026-10-05
+Q5,C-100,deposit,-50.00,USD,2026-09-15
+Q6,C-100,deposit,50.00,XYZ,2026-09-15
+Q7,C-100,deposit,50.00,USD,2099-01-01
+Q8,,deposit,50.00,USD,2026-09-15
+Q9,C-100,deposit,1.005,USD,2026-09-15
+Q1,C-100,deposit,500.00,USD,2026-09-15
+Q1,C-100,deposit,900.00,USD,2026-09-15
