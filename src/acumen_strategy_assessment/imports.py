@@ -3,6 +3,8 @@ import io
 
 from fastapi import APIRouter, HTTPException, UploadFile
 
+from .rules import parse_row
+
 COLUMNS = ["external_id", "client_ref", "type", "amount", "currency", "date"]
 MAX_BYTES = 1_000_000
 MAX_ROWS = 5_000
@@ -10,9 +12,7 @@ MAX_ROWS = 5_000
 router = APIRouter()
 
 def read_csv(file: UploadFile) -> list[dict]:
-    '''
-    Accept only csv file. Error out other type of files.
-    '''
+    """Read the upload as a UTF-8 CSV with the expected header, or raise an HTTP error."""
     data = file.file.read(MAX_BYTES + 1)
     if len(data) > MAX_BYTES:
         raise HTTPException(413, "file too large")
@@ -31,4 +31,12 @@ def read_csv(file: UploadFile) -> list[dict]:
 
 @router.post("/imports")
 def import_csv(file: UploadFile):
-    return {"rows": read_csv(file)}
+    """Validate every row on its own and report each row's status."""
+    results = []
+    for n, row in enumerate(read_csv(file), start=1):
+        try:
+            parse_row(row)
+            results.append({"row": n, "status": "valid"})
+        except ValueError as e:
+            results.append({"row": n, "status": "rejected", "reason": str(e)})
+    return {"results": results}
