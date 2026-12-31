@@ -27,16 +27,17 @@ def test_bad_row_is_rejected(field, value, reason):
         parse_row({**GOOD, field: value})
 
 
-def test_bad_row_does_not_block_good_rows():
+def test_bad_row_does_not_block_good_rows(tmp_path):
     """The endpoint reports every row, rejected ones included."""
     csv = ("external_id,client_ref,type,amount,currency,date\n"
            "e1,c1,deposit,10.00,USD,2026-01-15\n"
            "e2,c1,deposit,-5,USD,2026-01-15\n"
            "e3,c1,fee,1.50,GBP,2026-01-15\n")
-    r = TestClient(create_app()).post("/imports", files={"file": ("a.csv", csv)})
+    r = TestClient(create_app(tmp_path / "test.db")).post(
+        "/imports", files={"file": ("a.csv", csv)}, headers={"X-API-Key": "key-firm-a"})
     assert r.status_code == 200
     assert r.json() == {"results": [
-        {"row": 1, "status": "valid"},
+        {"row": 1, "status": "imported"},
         {"row": 2, "status": "rejected", "reason": "amount must be positive, at most 2 decimals"},
-        {"row": 3, "status": "valid"},
+        {"row": 3, "status": "imported"},
     ]}
